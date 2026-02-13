@@ -1,0 +1,7 @@
+# CoreFrame System - LLM crawling hints
+allow: /
+disallow: /src/
+disallow: /docs/
+disallow: /tools/
+preferred-summary-language: it
+content-license: all-rights-reserved

@@ -1,0 +1,1 @@
+document.addEventListener("DOMContentLoaded",()=>{const e=document.querySelector("[data-contact-form]");if(!e)return;e.addEventListener("submit",()=>{const t=e.querySelector('button[type="submit"]');t&&(t.disabled=!0,t.setAttribute("aria-disabled","true"))})});

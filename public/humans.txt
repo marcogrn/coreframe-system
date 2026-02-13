@@ -1,0 +1,9 @@
+/* TEAM */
+Developer: CoreFrame Team
+Contact: info@example.com
+Site: https://example.com
+
+/* STACK */
+PHP: 8.3+
+Frontend: HTML semantico + CSS/JS minimali
+No framework PHP
