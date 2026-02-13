@@ -1,5 +1,5 @@
 SetEnv APP_BASE_URL https://marcoguerini.com/coreframe-system
-SetEnv APP_BASE_PATH /coreframe-system
+#SetEnv APP_BASE_PATH /coreframe-system
 
 Options -Indexes
 ServerSignature Off
