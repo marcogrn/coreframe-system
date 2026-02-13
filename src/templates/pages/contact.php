@@ -23,7 +23,7 @@ $recaptchaSiteKey = (string) ($recaptcha['site_key'] ?? '');
         <?php endif; ?>
     </div>
 
-    <form method="post" action="/contatti" novalidate data-contact-form>
+    <form method="post" action="<?= e(app_path($appConfig, '/contatti')) ?>" novalidate data-contact-form>
         <input type="hidden" name="csrf_token" value="<?= e((string) ($csrfToken ?? '')) ?>">
 
         <div class="field hp-field" aria-hidden="true">

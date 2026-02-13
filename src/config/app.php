@@ -7,6 +7,8 @@ return [
     'site_name' => 'CoreFrame System',
     'site_tagline' => 'Blueprint PHP minimale per siti vetrina e portfolio',
     'base_url' => getenv('APP_BASE_URL') ?: 'https://example.com',
+    // Es: '/coreframe-system' se il progetto e pubblicato in sottocartella.
+    'base_path' => getenv('APP_BASE_PATH') ?: '',
     'locale' => 'it_IT',
     'timezone' => 'Europe/Rome',
     'language' => 'it',

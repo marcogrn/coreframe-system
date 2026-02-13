@@ -6,6 +6,13 @@ final class Router
 {
     /** @var array<int, array<string, mixed>> */
     private array $routes = [];
+    private string $basePath;
+
+    public function __construct(string $basePath = '')
+    {
+        $normalized = '/' . trim($basePath, '/');
+        $this->basePath = ($normalized === '/') ? '' : $normalized;
+    }
 
     public function add(array $route): void
     {
@@ -37,11 +44,21 @@ final class Router
     {
         $path = (string) parse_url($uri, PHP_URL_PATH);
         $path = '/' . ltrim($path, '/');
+        $path = rawurldecode($path);
+
+        if ($this->basePath !== '') {
+            if ($path === $this->basePath) {
+                $path = '/';
+            } elseif (str_starts_with($path, $this->basePath . '/')) {
+                $path = substr($path, strlen($this->basePath));
+                $path = '/' . ltrim((string) $path, '/');
+            }
+        }
 
         if ($path !== '/') {
             $path = rtrim($path, '/');
         }
 
-        return rawurldecode($path);
+        return $path;
     }
 }

@@ -5,6 +5,8 @@
 Contiene:
 
 - dati brand/azienda
+- `base_url` per canonical assoluti
+- `base_path` per deploy in sottocartella (es. `/coreframe-system`)
 - menu navbar
 - default SEO
 - impostazioni sicurezza applicativa

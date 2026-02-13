@@ -18,15 +18,16 @@ ServerSignature Off
     # RewriteCond %{HTTP_HOST} !^www\.example\.com$ [NC]
     # RewriteRule ^ https://www.example.com%{REQUEST_URI} [R=301,L]
 
-    # Serve file statici dalla cartella /public senza esporla nell'URL.
-    RewriteCond %{REQUEST_URI} !^/public/
-    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f [OR]
-    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -d
-    RewriteRule ^(.*)$ /public/$1 [L]
+    # Evita loop quando la richiesta punta gia a /public.
+    RewriteCond %{REQUEST_URI} (^|/)public/ [NC]
+    RewriteRule ^ - [L]
+
+    # Espone file statici della cartella public senza mostrare /public nell'URL.
+    RewriteRule ^assets/(.*)$ public/assets/$1 [L,NC]
+    RewriteRule ^(robots\.txt|humans\.txt|llm\.txt|favicon\.ico)$ public/$1 [L,NC]
 
     # Front controller per tutte le route applicative.
-    RewriteCond %{REQUEST_URI} !^/public/
-    RewriteRule ^ /public/index.php [L]
+    RewriteRule ^ public/index.php [L,QSA]
 </IfModule>
 
 <IfModule mod_headers.c>

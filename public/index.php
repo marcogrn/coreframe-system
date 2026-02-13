@@ -23,7 +23,7 @@ if (($appConfig['features']['html_minify'] ?? false) === true) {
     ob_start('minify_html_output');
 }
 
-$router = new Router();
+$router = new Router(app_base_path($appConfig));
 foreach ($routes as $route) {
     $router->add($route);
 }
@@ -39,7 +39,7 @@ if ($currentRoute === null) {
 $handler = (string) ($currentRoute['handler'] ?? '');
 
 if ($handler === 'contact_alias_redirect') {
-    redirect('/contatti', 301);
+    redirect(app_path($appConfig, '/contatti'), 301);
 }
 
 if ($handler === 'contact_submit') {
@@ -55,7 +55,7 @@ if ($handler === 'contact_submit') {
     if (!($validation['ok'] ?? false)) {
         set_flash('form_errors', $validation['errors']);
         set_flash('form_old', $old);
-        redirect('/contatti#form-esito', 303);
+        redirect(app_path($appConfig, '/contatti#form-esito'), 303);
     }
 
     mark_rate_limit_hit('contact_form');
@@ -63,12 +63,12 @@ if ($handler === 'contact_submit') {
     if (!send_contact_mail($validation['clean'], $appConfig, $mailConfig)) {
         set_flash('form_errors', ['general' => 'Invio non riuscito. Riprova tra qualche minuto.']);
         set_flash('form_old', $old);
-        redirect('/contatti#form-esito', 303);
+        redirect(app_path($appConfig, '/contatti#form-esito'), 303);
     }
 
     clear_flash_namespace('form_');
     set_flash('form_success', 'Messaggio inviato correttamente. Ti risponderemo il prima possibile.');
-    redirect('/contatti#form-esito', 303);
+    redirect(app_path($appConfig, '/contatti#form-esito'), 303);
 }
 
 $templateName = (string) ($currentRoute['template'] ?? 'home');

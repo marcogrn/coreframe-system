@@ -12,7 +12,7 @@ $menu = $appConfig['menu'] ?? [];
             $isActive = $path === ($currentPath ?? '');
             ?>
             <li>
-                <a href="<?= e($path) ?>" <?= $isActive ? 'aria-current="page"' : '' ?>>
+                <a href="<?= e(app_path($appConfig, $path)) ?>" <?= $isActive ? 'aria-current="page"' : '' ?>>
                     <?= e((string) ($item['label'] ?? 'Link')) ?>
                 </a>
             </li>

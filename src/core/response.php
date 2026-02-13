@@ -32,7 +32,7 @@ function render_not_found(array $appConfig): never
             'description' => 'La pagina richiesta non e disponibile.',
             'robots' => 'noindex,nofollow',
             'type' => 'WebPage',
-            'canonical' => app_url($appConfig, $_SERVER['REQUEST_URI'] ?? '/'),
+            'canonical' => app_url($appConfig, '/404'),
         ],
         routePath: '/404'
     );

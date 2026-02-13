@@ -12,6 +12,38 @@ function base_path(string $path = ''): string
     return rtrim(COREFRAME_ROOT . '/' . ltrim($path, '/'), '/');
 }
 
+function app_base_path(array $appConfig): string
+{
+    $basePath = trim((string) ($appConfig['base_path'] ?? ''));
+
+    if ($basePath === '' || $basePath === '/') {
+        return '';
+    }
+
+    return '/' . trim($basePath, '/');
+}
+
+function app_path(array $appConfig, string $path = '/'): string
+{
+    if (preg_match('#^(?:https?:)?//#i', $path) === 1) {
+        return $path;
+    }
+
+    $suffix = '';
+    $splitPos = strcspn($path, '?#');
+    if ($splitPos < strlen($path)) {
+        $suffix = substr($path, $splitPos);
+        $path = substr($path, 0, $splitPos);
+    }
+
+    $normalizedPath = '/' . ltrim($path, '/');
+    if ($normalizedPath !== '/') {
+        $normalizedPath = rtrim($normalizedPath, '/');
+    }
+
+    return app_base_path($appConfig) . $normalizedPath . $suffix;
+}
+
 function app_url(array $appConfig, string $path = '/'): string
 {
     $baseUrl = rtrim((string) ($appConfig['base_url'] ?? ''), '/');
@@ -22,7 +54,7 @@ function app_url(array $appConfig, string $path = '/'): string
         $baseUrl = $scheme . '://' . $host;
     }
 
-    return $baseUrl . '/' . ltrim($path, '/');
+    return $baseUrl . app_path($appConfig, $path);
 }
 
 function redirect(string $path, int $status = 303): never

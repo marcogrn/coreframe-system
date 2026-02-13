@@ -78,6 +78,9 @@ Core Frame System/
    - `src/config/app.php`
    - `src/config/mail.php`
    - `src/config/recaptcha.php`
+   - imposta `base_path` in `src/config/app.php`:
+     - `''` se in root dominio
+     - `'/coreframe-system'` se in sottocartella
 4. Avvia in locale:
 
 ```bash
