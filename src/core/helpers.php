@@ -12,15 +12,28 @@ function base_path(string $path = ''): string
     return rtrim(COREFRAME_ROOT . '/' . ltrim($path, '/'), '/');
 }
 
-function app_base_path(array $appConfig): string
+function normalize_url_path(string $path): string
 {
-    $basePath = trim((string) ($appConfig['base_path'] ?? ''));
-
-    if ($basePath === '' || $basePath === '/') {
+    $trimmed = trim($path);
+    if ($trimmed === '' || $trimmed === '/') {
         return '';
     }
 
-    return '/' . trim($basePath, '/');
+    return '/' . trim($trimmed, '/');
+}
+
+function app_base_path(array $appConfig): string
+{
+    // Priorita a base_path esplicito; fallback al path di base_url.
+    $basePath = normalize_url_path((string) ($appConfig['base_path'] ?? ''));
+
+    if ($basePath !== '') {
+        return $basePath;
+    }
+
+    $baseUrl = (string) ($appConfig['base_url'] ?? '');
+    $pathFromBaseUrl = parse_url($baseUrl, PHP_URL_PATH);
+    return normalize_url_path(is_string($pathFromBaseUrl) ? $pathFromBaseUrl : '');
 }
 
 function app_path(array $appConfig, string $path = '/'): string
@@ -41,7 +54,17 @@ function app_path(array $appConfig, string $path = '/'): string
         $normalizedPath = rtrim($normalizedPath, '/');
     }
 
-    return app_base_path($appConfig) . $normalizedPath . $suffix;
+    $basePath = app_base_path($appConfig);
+
+    if ($basePath === '') {
+        return $normalizedPath . $suffix;
+    }
+
+    if ($normalizedPath === $basePath || str_starts_with($normalizedPath, $basePath . '/')) {
+        return $normalizedPath . $suffix;
+    }
+
+    return $basePath . $normalizedPath . $suffix;
 }
 
 function app_url(array $appConfig, string $path = '/'): string
@@ -54,7 +77,35 @@ function app_url(array $appConfig, string $path = '/'): string
         $baseUrl = $scheme . '://' . $host;
     }
 
-    return $baseUrl . app_path($appConfig, $path);
+    $parts = parse_url($baseUrl);
+    if (!is_array($parts) || !isset($parts['host'])) {
+        return $baseUrl . app_path($appConfig, $path);
+    }
+
+    $scheme = (string) ($parts['scheme'] ?? 'https');
+    $host = (string) $parts['host'];
+    $port = isset($parts['port']) ? ':' . (int) $parts['port'] : '';
+    $userInfo = '';
+    if (isset($parts['user'])) {
+        $userInfo = (string) $parts['user'];
+        if (isset($parts['pass'])) {
+            $userInfo .= ':' . (string) $parts['pass'];
+        }
+        $userInfo .= '@';
+    }
+
+    $origin = $scheme . '://' . $userInfo . $host . $port;
+    $baseUrlPath = normalize_url_path((string) ($parts['path'] ?? ''));
+    $fullPath = app_path($appConfig, $path);
+
+    if ($baseUrlPath !== '' && ($fullPath === $baseUrlPath || str_starts_with($fullPath, $baseUrlPath . '/'))) {
+        $fullPath = substr($fullPath, strlen($baseUrlPath));
+        if ($fullPath === '' || $fullPath === false) {
+            $fullPath = '/';
+        }
+    }
+
+    return rtrim($origin, '/') . $fullPath;
 }
 
 function redirect(string $path, int $status = 303): never

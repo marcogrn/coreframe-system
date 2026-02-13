@@ -69,7 +69,7 @@ function render_jsonld(array $appConfig, array $seo, string $routePath): void
         '@type' => 'Organization',
         'name' => $appConfig['company']['name'] ?? $appConfig['site_name'],
         'legalName' => $appConfig['company']['legal_name'] ?? $appConfig['site_name'],
-        'url' => rtrim((string) ($appConfig['base_url'] ?? ''), '/'),
+        'url' => app_url($appConfig, '/'),
         'email' => $appConfig['contact_email'] ?? '',
         'telephone' => $appConfig['contact_phone'] ?? '',
         'vatID' => $appConfig['company']['vat'] ?? '',
@@ -86,7 +86,7 @@ function render_jsonld(array $appConfig, array $seo, string $routePath): void
         '@context' => 'https://schema.org',
         '@type' => 'WebSite',
         'name' => $appConfig['site_name'] ?? 'CoreFrame System',
-        'url' => rtrim((string) ($appConfig['base_url'] ?? ''), '/'),
+        'url' => app_url($appConfig, '/'),
         'inLanguage' => $appConfig['language'] ?? 'it',
     ];
 
@@ -98,7 +98,7 @@ function render_jsonld(array $appConfig, array $seo, string $routePath): void
         'url' => app_url($appConfig, $routePath),
         'isPartOf' => [
             '@type' => 'WebSite',
-            'url' => rtrim((string) ($appConfig['base_url'] ?? ''), '/'),
+            'url' => app_url($appConfig, '/'),
         ],
     ];
 
